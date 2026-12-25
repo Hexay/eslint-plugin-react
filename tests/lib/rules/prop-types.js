@@ -9373,6 +9373,27 @@ ruleTester.run('prop-types', rule, {
           data: { name: 'missing' },
         },
       ],
+    },
+    {
+      // `user` is destructured twice, but only reported once
+      code: `
+        function Comp(props) {
+          const { id } = props;
+          const { user: { name }, user } = props;
+          return <div id={id} title={name}>{user}</div>;
+        }
+        Comp.propTypes = { id: PropTypes.string };
+      `,
+      errors: [
+        {
+          messageId: 'missingPropType',
+          data: { name: 'user' },
+        },
+        {
+          messageId: 'missingPropType',
+          data: { name: 'user.name' },
+        },
+      ],
     }
   )),
 });
